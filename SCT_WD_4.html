@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 04: Advanced To-Do Web App</title>
+    <style>
+        /* --- RESET & THEME STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121214;
+            color: #e1e1e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- APP CONTAINER --- */
+        .todo-container {
+            background-color: #202024;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            border: 1px solid #323238;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: #00b37e;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header p {
+            color: #8d8d99;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        /* --- INPUT FORM --- */
+        .todo-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+            background-color: #121214;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #323238;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .todo-form input[type="text"] {
+            flex: 1;
+            background: #202024;
+            border: 1px solid #323238;
+            padding: 12px;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .todo-form input[type="text"]:focus {
+            border-color: #00b37e;
+        }
+
+        .datetime-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .todo-form input[type="datetime-local"] {
+            flex: 1;
+            background: #202024;
+            border: 1px solid #323238;
+            padding: 10px;
+            border-radius: 6px;
+            color: #fff;
+            outline: none;
+        }
+
+        .todo-form button {
+            background-color: #00b37e;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .todo-form button:hover {
+            background-color: #00875f;
+        }
+
+        /* --- FILTERS / TRACKING --- */
+        .todo-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #323238;
+            padding-bottom: 15px;
+        }
+
+        .stat-item {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #8d8d99;
+        }
+
+        .stat-item span {
+            background-color: #323238;
+            color: #e1e1e6;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* --- TASK LIST --- */
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .task-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .task-list::-webkit-scrollbar-thumb {
+            background-color: #323238;
+            border-radius: 4px;
+        }
+
+        .task-item {
+            background-color: #29292e;
+            border: 1px solid #323238;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+
+        .task-content-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .task-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00b37e;
+            border-radius: 50%;
+            cursor: pointer;
+            outline: none;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .task-checkbox:checked {
+            background-color: #00b37e;
+        }
+
+        .task-checkbox:checked::after {
+            content: '✓';
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .task-details {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .task-text {
+            font-size: 1rem;
+            color: #e1e1e6;
+            word-break: break-all;
+            outline: none;
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .task-text[contenteditable="true"] {
+            background-color: #121214;
+            border: 1px solid #00b37e;
+            padding: 2px 6px;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #7c7c8a;
+        }
+
+        .task-time {
+            font-size: 0.75rem;
+            color: #8d8d99;
+            margin-top: 4px;
+        }
+
+        /* --- ACTION BUTTONS --- */
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .edit-btn {
+            color: #fba94c;
+        }
+        .edit-btn:hover {
+            background-color: rgba(251, 169, 76, 0.1);
+        }
+
+        .delete-btn {
+            color: #f75a68;
+        }
+        .delete-btn:hover {
+            background-color: rgba(247, 90, 104, 0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #7c7c8a;
+            padding: 30px 0;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="todo-container">
+        <header>
+            <h1>📝 Task Manager</h1>
+            <p>Organize, schedule, and complete your lists cleanly.</p>
+        </header>
+
+        <form class="todo-form" id="todo-form" novalidate>
+            <div class="input-row">
+                <input type="text" id="task-input" placeholder="What needs to be done?" required autocomplete="off">
+            </div>
+            <div class="datetime-row">
+                <input type="datetime-local" id="task-datetime">
+                <button type="submit">Add Task</button>
+            </div>
+        </form>
+
+        <div class="todo-stats">
+            <div class="stat-item">Created <span id="total-count">0</span></div>
+            <div class="stat-item">Completed <span id="completed-count">0</span></div>
+        </div>
+
+        <ul class="task-list" id="task-list">
+            </ul>
+    </div>
+
+    <script>
+        const todoForm = document.getElementById('todo-form');
+        const taskInput = document.getElementById('task-input');
+        const taskDatetime = document.getElementById('task-datetime');
+        const taskList = document.getElementById('task-list');
+        const totalCount = document.getElementById('total-count');
+        const completedCount = document.getElementById('completed-count');
+
+        let tasks = JSON.parse(localStorage.getItem('todo_tasks')) || [];
+
+        function saveToLocalStorage() {
+            localStorage.setItem('todo_tasks', JSON.stringify(tasks));
+            updateMetrics();
+        }
+
+        function updateMetrics() {
+            totalCount.textContent = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            completedCount.textContent = `${completed} of ${tasks.length}`;
+        }
+
+        function formatTaskDate(dateTimeString) {
+            if (!dateTimeString) return "";
+            
+            const dateObj = new Date(dateTimeString);
+            // Check if the date string parsed into a valid timestamp
+            if (isNaN(dateObj.getTime())) return "";
+
+            const options = { month: 'short', day: 'numeric' };
+            let dateStr = dateObj.toLocaleDateString('en-US', options);
+            
+            // If the user didn't select a time, dateTimeString might just contain a date part or trailing zeros
+            // Let's add the time display cleanly if it's explicitly set
+            if (dateTimeString.includes('T') && !dateTimeString.endsWith('T00:00')) {
+                const timeOptions = { hour: '2-digit', minute: '2-digit' };
+                const timeStr = dateObj.toLocaleTimeString('en-US', timeOptions);
+                return `⏰ Due: ${dateStr} at ${timeStr}`;
+            }
+
+            return `⏰ Due: ${dateStr}`;
+        }
+
+        function renderTasks() {
+            taskList.innerHTML = "";
+
+            if (tasks.length === 0) {
+                taskList.innerHTML = `<li class="empty-state">No tasks available. Add some goals above!</li>`;
+                updateMetrics();
+                return;
+            }
+
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = `task-item ${task.completed ? 'completed' : ''}`;
+                li.dataset.id = task.id;
+
+                const formattedDate = formatTaskDate(task.date);
+
+                li.innerHTML = `
+                    <div class="task-content-wrapper">
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''}>
+                        <div class="task-details">
+                            <div class="task-text" contenteditable="false">${task.text}</div>
+                            ${formattedDate ? `<div class="task-time">${formattedDate}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="action-btn edit-btn" title="Edit text item">✏️</button>
+                        <button class="action-btn delete-btn" title="Remove element completely">🗑️</button>
+                    </div>
+                `;
+
+                const checkbox = li.querySelector('.task-checkbox');
+                const editBtn = li.querySelector('.edit-btn');
+                const deleteBtn = li.querySelector('.delete-btn');
+                const textContainer = li.querySelector('.task-text');
+
+                checkbox.addEventListener('change', () => {
+                    task.completed = checkbox.checked;
+                    li.classList.toggle('completed', task.completed);
+                    saveToLocalStorage();
+                });
+
+                editBtn.addEventListener('click', () => {
+                    const isEditing = textContainer.getAttribute('contenteditable') === 'true';
+                    
+                    if (!isEditing) {
+                        textContainer.setAttribute('contenteditable', 'true');
+                        textContainer.focus();
+                        editBtn.textContent = "💾";
+                    } else {
+                        const updatedText = textContainer.textContent.trim();
+                        if (updatedText) {
+                            task.text = updatedText;
+                            textContainer.setAttribute('contenteditable', 'false');
+                            editBtn.textContent = "✏️";
+                            saveToLocalStorage();
+                        } else {
+                            alert("Task description cannot be completely blank.");
+                        }
+                    }
+                });
+
+                textContainer.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        editBtn.click();
+                    }
+                });
+
+                deleteBtn.addEventListener('click', () => {
+                    tasks = tasks.filter(t => t.id !== task.id);
+                    saveToLocalStorage();
+                    renderTasks();
+                });
+
+                taskList.appendChild(li);
+            });
+
+            updateMetrics();
+        }
+
+        todoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const text = taskInput.value.trim();
+            let date = taskDatetime.value;
+
+            if (!text) {
+                alert("Please enter a task name.");
+                return;
+            }
+
+            // Fallback checking: If an incomplete datetime string is captured, 
+            // extract the date component so it doesn't drop the task entirely.
+            if (!date && taskDatetime.value) {
+                date = taskDatetime.value; 
+            }
+
+            const newTask = {
+                id: Date.now().toString(),
+                text: text,
+                date: date,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            saveToLocalStorage();
+            renderTasks();
+
+            taskInput.value = "";
+            taskDatetime.value = "";
+        });
+
+        renderTasks();
+    </script>
+</body>
+</html>
